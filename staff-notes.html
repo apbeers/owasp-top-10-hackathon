@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dev Notes (INTERNAL)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="notes-page">
+  <main class="notes">
+    <h1>📝 SnackShack Dev Notes — INTERNAL ONLY</h1>
+    <p class="muted">Don't link to this page! I added it to robots.txt so Google won't find it. 😎</p>
+
+    <h2>Launch checklist</h2>
+    <ul>
+      <li>☑ Shop, cart and checkout working</li>
+      <li>☑ Admin panel done. It's hidden from the menu, so only admins will know the address.</li>
+      <li>☐ Delete the old user export in <code>/backup/users-2026.csv</code> before launch!!</li>
+      <li>☐ Upgrade the carousel library someday (works fine though, why bother?)</li>
+      <li>☐ Add a VIP check on the server side. For now the browser remembers if you're VIP.</li>
+    </ul>
+
+    <h2>Notes from Morgan (manager)</h2>
+    <ul>
+      <li>All passwords are protected with <b>SnackCrypt™ v1</b>, our very own in-house encryption.
+        Way faster than those slow "hashing" libraries everyone talks about.</li>
+      <li>Set up an account for the summer intern (username <code>intern</code>). Told them to pick
+        a password that's easy to remember.</li>
+      <li>The badge reader on the Staff Door must <b>never</b> lock staff out, even when the badge
+        system is having problems. Staff complained last week.</li>
+      <li>Error messages on the login page are super helpful now: they tell you if the
+        username or the password is the wrong one!</li>
+    </ul>
+
+    <p><a href="index.html">← back to the shop</a></p>
+  </main>
+  <script src="js/score.js"></script>
+  <script>Score.solve('a02-robots');</script>
+</body>
+</html>

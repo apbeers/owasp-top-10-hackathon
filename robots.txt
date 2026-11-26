@@ -1,0 +1,4 @@
+# SnackShack robots.txt
+User-agent: *
+Allow: /
+Disallow: /staff-notes.html

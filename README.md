@@ -1,0 +1,79 @@
+# 🍿 SnackShack: OWASP Top 10 Hackathon
+
+A deliberately insecure fake online store, **SnackShack**, for high-school students to practice
+finding and exploiting the **OWASP Top 10 (2025)** web security risks.
+
+- Runs **entirely in the browser**: static files, no server, no backend. Each student's copy is isolated
+  in their own browser, so nothing they do affects anyone else.
+- The database is real **SQLite compiled to WebAssembly** ([sql.js](https://github.com/sql-js/sql.js), vendored in `lib/`),
+  so SQL injection behaves like it would on a real site.
+- **No frontend frameworks or libraries.** Plain HTML, CSS and JavaScript. (`js/vendor/tinycarousel` is a *fake*
+  "third-party library" that is part of the supply-chain challenge.)
+- Scores are tracked automatically in a **browser cookie** (`hq_progress`), with a checksum so hand-edited scores show up as "tampered".
+- Built-in **Help** section for every challenge: explains the concept, lists terms to search for,
+  and gives step-by-step nudges *without* giving away the answer.
+
+## Challenges
+
+| OWASP 2025 category | Challenge | Points |
+|---|---|---|
+| A01 Broken Access Control | Nosy Neighbor, Back Door Admin | 100, 150 |
+| A02 Security Misconfiguration | Robots Know Things | 100 |
+| A03 Software Supply Chain Failures | Outdated Parts | 200 |
+| A04 Cryptographic Failures | Encoding Is Not Encryption | 150 |
+| A05 Injection | Who Needs Passwords?, Search Everything, Pop-up Review | 150, 250, 200 |
+| A06 Insecure Design | Free Lunch | 150 |
+| A07 Authentication Failures | Weakest Link | 150 |
+| A08 Software or Data Integrity Failures | VIP For Free | 200 |
+| A09 Security Logging & Alerting Failures | Fake News in the Logs | 200 |
+| A10 Mishandling of Exceptional Conditions | Fail Open | 150 |
+| **Total** | **13 challenges** | **2150** |
+
+## Hosting on GitHub Pages
+
+1. Push this repository to GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, pick your branch and the `/ (root)` folder, then save.
+4. After a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
+
+The `.nojekyll` file makes GitHub serve every file exactly as-is.
+
+## Running locally
+
+WebAssembly can't load from `file://` URLs, so use any static web server:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+## Running the event (1 to 2 hours)
+
+1. **(10 min) Intro:** what OWASP is, why we learn to attack (so we can defend), and the ethics: only attack
+   systems you have permission to attack. SnackShack is fair game; real websites are not.
+2. **(5 min) Toolkit demo:** open DevTools (F12) and show the Elements, Console, and Application/Storage tabs.
+   The Help page has a "Hacker Toolkit" section that covers this.
+3. **(60 to 90 min) Hack!** Students work solo or in pairs. Easy starters: *Robots Know Things*, *Nosy Neighbor*,
+   *Who Needs Passwords?*
+4. **(10 min) Debrief:** for each category, ask a student who solved it to explain *how they'd fix it*.
+
+**Resetting:** the Challenges page has buttons to reset the SnackShack database and the student's score.
+
+**Answer key:** see [`INSTRUCTOR.md`](INSTRUCTOR.md). ⚠️ If the repository is public, students can find that file
+too. Consider keeping the answer key in a private copy instead.
+
+## Project layout
+
+```
+index.html                 SnackShack single-page app shell
+staff-notes.html           "hidden" page listed in robots.txt (A02)
+robots.txt
+backup/users-2026.csv      leftover data export (A04)
+css/style.css
+js/score.js                challenge list + cookie scoring (harness)
+js/hq.js                   scoreboard + help pages (harness)
+js/db.js                   SQLite WASM setup + seed data
+js/app.js                  SnackShack pages (the vulnerable code)
+js/vendor/tinycarousel/    fake outdated third-party library (A03)
+lib/                       sql.js (SQLite WebAssembly), MIT license
+```

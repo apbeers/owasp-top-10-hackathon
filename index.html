@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnackShack - Out of this world snacks</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== Hackathon HQ bar (training harness, not part of SnackShack) ===== -->
+  <div class="hq-bar">
+    <span>🛡️ <b>Hackathon HQ</b></span>
+    <span>Player: <a href="#/hq" id="hq-player">set your name</a></span>
+    <span id="hq-score">0 pts</span>
+    <span class="hq-links"><a href="#/hq">🎯 Challenges</a> <a href="#/help">❓ Help</a></span>
+  </div>
+
+  <!-- ===== SnackShack site ===== -->
+  <header class="site-header">
+    <a href="#/" class="logo">🍿 Snack<span>Shack</span></a>
+    <nav>
+      <a href="#/">Shop</a>
+      <a href="#/search">Search</a>
+      <a href="#/cart">Cart (<span id="cart-count">0</span>)</a>
+      <a href="#/orders">My Orders</a>
+      <a href="#/vip">VIP Lounge</a>
+      <a href="#/staff">Staff Door</a>
+      <a href="#/about">About</a>
+      <a href="#/contact">Contact</a>
+      <!-- TODO: only show this link to admins! <a href="#/admin">Admin</a> -->
+      <a href="#/login" id="nav-login">Log in</a>
+    </nav>
+  </header>
+
+  <main id="view">
+    <div id="loading">Loading SnackShack… 🍿</div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 SnackShack Inc. (a totally fake company built for a security hackathon)
+  </footer>
+
+  <script src="lib/sql-wasm.js"></script>
+  <script src="js/vendor/tinycarousel/tinycarousel-2.1.0.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/hq.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
