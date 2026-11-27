@@ -33,7 +33,7 @@ finding and exploiting the **OWASP Top 10 (2025)** web security risks.
 
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, pick your branch and the `/ (root)` folder, then save.
+3. Under **Build and deployment**, choose **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, then save.
 4. After a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
 
 The `.nojekyll` file makes GitHub serve every file exactly as-is.
