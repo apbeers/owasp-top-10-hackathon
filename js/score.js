@@ -111,6 +111,8 @@ const Score = (() => {
     if (!box) {
       box = document.createElement('div');
       box.id = 'hq-toasts';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
       document.body.appendChild(box);
     }
     const t = document.createElement('div');

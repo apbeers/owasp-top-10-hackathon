@@ -1,3 +1,10 @@
+/* Self-hosted fonts (SIL Open Font License, see fonts/) */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: optional; src: url(../fonts/poppins-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: optional; src: url(../fonts/poppins-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: optional; src: url(../fonts/poppins-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: optional; src: url(../fonts/poppins-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Saira Extra Condensed"; font-style: normal; font-weight: 700; font-display: optional; src: url(../fonts/saira-extra-condensed-latin-700-normal.woff2) format("woff2"); }
+
 :root {
   /* Colors matched to The Hockaday School website */
   --green: #183e25;
@@ -28,9 +35,9 @@ body {
   color: var(--ink);
   line-height: 1.55;
 }
-h1, h2 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--green); }
-h2 { font-size: 34px; margin: 10px 0 14px; }
-h3 { color: var(--green); }
+h1 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--green); font-size: 34px; margin: 10px 0 14px; line-height: 1.2; }
+h2 { font-size: 1.17em; color: var(--green); }
+h3 { font-size: 1em; color: var(--green); }
 a { color: var(--green-hover); }
 code, kbd { background: #eceadd; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
 kbd { border: 1px solid var(--gold); }
@@ -61,7 +68,7 @@ nav a {
 }
 nav a:hover, nav a.active { border-bottom-color: var(--gold); color: var(--gold-light); }
 
-main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; min-height: 60vh; }
+main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; min-height: 100vh; }
 .site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; border-top: 1px solid var(--line); }
 .site-footer a { color: var(--green); }
 #loading { padding: 40px; text-align: center; font-size: 20px; }
@@ -77,8 +84,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; min-height: 6
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
   display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere;
 }
-.card h3 { margin: 6px 0; font-size: 18px; }
-.card h3 a { color: var(--ink); text-decoration: none; }
+.card h2 { margin: 6px 0; font-size: 18px; }
+.card h2 a { color: var(--ink); text-decoration: none; }
 .card p { color: var(--muted); font-size: 14px; flex: 1; margin: 4px 0 12px; }
 .card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .emoji { font-size: 40px; }
@@ -127,11 +134,11 @@ textarea { resize: vertical; margin-bottom: 10px; }
 .small { font-size: 13px; }
 
 /* ---------- Hackathon HQ pages ---------- */
-.hq h3 { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.hq h2 { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .hq .cat { margin-top: 28px; border-bottom: 2px solid var(--hq); padding-bottom: 4px; }
 .hq-player { background: var(--hq); color: #e9ece6; border: 1px solid var(--gold); }
 .hq-player input { max-width: 300px; }
-.big-score { font-size: 42px; font-weight: 800; color: var(--hq-accent); font-family: ui-monospace, Menlo, Consolas, monospace; }
+.big-score { font-size: 42px; font-weight: 700; color: var(--hq-accent); font-family: ui-monospace, Menlo, Consolas, monospace; }
 .big-score span { font-size: 18px; color: var(--gold); }
 .progress { background: #2a4a35; height: 12px; border-radius: 6px; overflow: hidden; }
 .progress div { background: var(--hq-accent); height: 100%; transition: width .5s; }

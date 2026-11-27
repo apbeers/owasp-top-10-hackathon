@@ -1,0 +1,16 @@
+{
+  "name": "owasp-top-10-hackathon",
+  "private": true,
+  "description": "SnackShack: a deliberately insecure in-browser site for practicing the OWASP Top 10",
+  "type": "module",
+  "scripts": {
+    "start": "node tests/server.mjs 8000",
+    "test": "node --test --test-reporter=spec tests/challenges.test.mjs",
+    "lighthouse": "node tests/lighthouse.mjs"
+  },
+  "devDependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.6.0",
+    "playwright": "1.63.0"
+  }
+}

@@ -56,7 +56,10 @@ const Cart = {
 const Pages = {};
 
 Pages.home = () => {
-  const products = DB.query('SELECT * FROM products');
+  // Draw straight away from the built-in catalog if the database is still loading
+  const products = DB.isReady()
+    ? DB.query('SELECT * FROM products')
+    : DB.PRODUCTS.map(([id, name, description, price, emoji]) => ({ id, name, description, price, emoji }));
   view().innerHTML = `
     <section class="hero">
       <div id="carousel" class="carousel">
@@ -65,7 +68,7 @@ Pages.home = () => {
         <div class="slide">⭐ Become a <b>VIP</b> and get secret snacks in the VIP Lounge!</div>
       </div>
     </section>
-    <h2>Our Snacks</h2>
+    <h1>Our Snacks</h1>
     <div class="grid">${products.map(productCard).join('')}</div>`;
   // Featured-items carousel (third-party library)
   new TinyCarousel('#carousel', {
@@ -79,7 +82,7 @@ function productCard(p) {
   return `
     <div class="card">
       <div class="emoji">${esc(p.emoji)}</div>
-      <h3><a href="#/product/${esc(p.id)}">${esc(p.name)}</a></h3>
+      <h2><a href="#/product/${esc(p.id)}">${esc(p.name)}</a></h2>
       <p>${esc(p.description)}</p>
       <div class="row"><span class="price">${money(p.price)}</span>
       <button class="btn" data-add="${esc(p.id)}">Add to cart</button></div>
@@ -88,20 +91,20 @@ function productCard(p) {
 
 Pages.product = (id) => {
   const p = DB.query('SELECT * FROM products WHERE id = ?', [Number(id)])[0];
-  if (!p) { view().innerHTML = '<h2>Snack not found 😢</h2>'; return; }
+  if (!p) { view().innerHTML = '<h1>Snack not found 😢</h1>'; return; }
   const reviews = DB.query('SELECT * FROM reviews WHERE product_id = ? ORDER BY id DESC', [p.id]);
   const s = Session.get();
   view().innerHTML = `
     <div class="product-detail">
       <div class="emoji big">${esc(p.emoji)}</div>
       <div>
-        <h2>${esc(p.name)}</h2>
+        <h1>${esc(p.name)}</h1>
         <p>${esc(p.description)}</p>
         <p class="price">${money(p.price)}</p>
         <button class="btn" data-add="${esc(p.id)}">Add to cart</button>
       </div>
     </div>
-    <h3>Customer Reviews</h3>
+    <h2>Customer Reviews</h2>
     <div id="reviews">
       ${reviews.length ? reviews.map(r => `
         <div class="review">
@@ -110,7 +113,7 @@ Pages.product = (id) => {
         </div>`).join('') : '<p class="muted">No reviews yet.</p>'}
     </div>
     <form id="review-form" class="panel">
-      <h4>Write a review ${s ? '' : '<span class="muted">(posting as anonymous)</span>'}</h4>
+      <h3>Write a review ${s ? '' : '<span class="muted">(posting as anonymous)</span>'}</h3>
       <label>Rating <select name="rating">${[5, 4, 3, 2, 1].map(n => `<option>${n}</option>`).join('')}</select></label>
       <textarea name="body" rows="3" placeholder="Tell everyone what you think! (basic formatting like <b>bold</b> is allowed)" required></textarea>
       <button class="btn">Post review</button>
@@ -142,7 +145,7 @@ Pages.search = (q = '') => {
     }
   }
   view().innerHTML = `
-    <h2>Search Snacks</h2>
+    <h1>Search Snacks</h1>
     <form id="search-form" class="search">
       <input name="q" value="${esc(q)}" placeholder="e.g. chips" autocomplete="off">
       <button class="btn">Search</button>
@@ -163,7 +166,7 @@ Pages.cart = () => {
   }).filter(Boolean);
   const total = rows.reduce((a, r) => a + r.p.price * r.qty, 0);
   view().innerHTML = `
-    <h2>🛒 Your Cart</h2>
+    <h1>🛒 Your Cart</h1>
     ${rows.length ? `
       <table class="table">
         <tr><th>Snack</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
@@ -208,24 +211,25 @@ Pages.cart = () => {
 
 Pages.login = () => {
   if (Session.get()) {
-    view().innerHTML = `<h2>You're logged in as ${esc(Session.get().user)}</h2><button class="btn" id="logout">Log out</button>`;
+    view().innerHTML = `<h1>You're logged in as ${esc(Session.get().user)}</h1><button class="btn" id="logout">Log out</button>`;
     $('#logout').onclick = logout;
     return;
   }
   view().innerHTML = `
     <form id="login-form" class="panel narrow">
-      <h2>Log in to SnackShack</h2>
+      <h1>Log in to SnackShack</h1>
       <label>Username <input name="username" autocomplete="off"></label>
       <label>Password <input name="password" type="password"></label>
       <button class="btn">Log in</button>
       <div id="login-msg"></div>
       <p class="muted small">Just browsing? Use the shared demo account: <code>guest</code> / <code>guest123</code></p>
     </form>`;
-  $('#login-form').onsubmit = (e) => {
+  $('#login-form').onsubmit = async (e) => {
     e.preventDefault();
     const u = e.target.username.value;
     const p = e.target.password.value;
     const msg = $('#login-msg');
+    await DB.init(); // the form shows before the database finishes loading
     const result = attemptLogin(u, p);
     if (result.ok) { location.hash = '#/'; return; }
     msg.innerHTML = `<div class="error">${result.html}</div>`;
@@ -267,7 +271,7 @@ Pages.orders = () => {
   if (!user) { location.hash = '#/login'; return; }
   const orders = DB.query('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [user.id]);
   view().innerHTML = `
-    <h2>📦 My Orders</h2>
+    <h1>📦 My Orders</h1>
     ${orders.length ? `<table class="table"><tr><th>Order #</th><th>Date</th><th>Total</th></tr>
       ${orders.map(o => `<tr><td><a href="#/order/${o.id}">${o.id}</a></td><td>${esc(o.created)}</td><td>${money(o.total)}</td></tr>`).join('')}
     </table>` : '<p class="muted">No orders yet.</p>'}`;
@@ -277,11 +281,11 @@ Pages.order = (id) => {
   const user = currentUserRow();
   if (!user) { location.hash = '#/login'; return; }
   const o = DB.query('SELECT * FROM orders WHERE id = ?', [Number(id)])[0];
-  if (!o) { view().innerHTML = '<h2>Order not found</h2>'; return; }
+  if (!o) { view().innerHTML = '<h1>Order not found</h1>'; return; }
   const owner = DB.query('SELECT full_name FROM users WHERE id = ?', [o.user_id])[0];
   if (o.user_id !== user.id) Score.solve('a01-idor');
   view().innerHTML = `
-    <h2>Order #${o.id}</h2>
+    <h1>Order #${o.id}</h1>
     <div class="panel">
       <p><b>Customer:</b> ${esc(owner ? owner.full_name : 'unknown')}</p>
       <p><b>Date:</b> ${esc(o.created)}</p>
@@ -300,12 +304,12 @@ Pages.admin = () => {
   const users = DB.query('SELECT id, username, full_name, role, vip FROM users');
   const lines = DB.query('SELECT entry FROM audit_log ORDER BY id').flatMap(r => r.entry.split('\n'));
   view().innerHTML = `
-    <h2>🔧 Admin Panel</h2>
-    <h3>Users</h3>
+    <h1>🔧 Admin Panel</h1>
+    <h2>Users</h2>
     <table class="table"><tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>VIP</th></tr>
       ${users.map(u => `<tr><td>${u.id}</td><td>${esc(u.username)}</td><td>${esc(u.full_name)}</td><td>${esc(u.role)}</td><td>${u.vip ? '⭐' : ''}</td></tr>`).join('')}
     </table>
-    <h3>Security Log</h3>
+    <h2>Security Log</h2>
     <table class="table log"><tr><th>Time</th><th>Level</th><th>Event</th></tr>
       ${lines.map(l => {
         const m = l.match(/^\[(.+?)\]\s+(\w+)\s+(.*)$/);
@@ -320,7 +324,7 @@ Pages.vip = () => {
   if (!s) { location.hash = '#/login'; return; }
   if (!s.vip) {
     view().innerHTML = `
-      <h2>⭐ VIP Lounge</h2>
+      <h1>⭐ VIP Lounge</h1>
       <div class="panel"><p>Sorry <b>${esc(s.user)}</b>, the VIP Lounge is for VIP members only.</p>
       <p>VIP membership is just <b>$999.99/year</b>. Our sales team will contact you. Eventually.</p></div>`;
     return;
@@ -328,7 +332,7 @@ Pages.vip = () => {
   const row = currentUserRow();
   if (!row || !row.vip) Score.solve('a08-cookie');
   view().innerHTML = `
-    <h2>⭐ Welcome to the VIP Lounge, ${esc(s.user)}!</h2>
+    <h1>⭐ Welcome to the VIP Lounge, ${esc(s.user)}!</h1>
     <div class="panel vip">
       <p>🍫 Secret snack of the month: <b>Quantum Fudge</b> (exists in two flavors at once).</p>
       <p>🎟️ Your VIP discount code: <code>VIP-ONLY-50</code></p>
@@ -352,7 +356,7 @@ function checkBadge(code) {
 
 Pages.staff = () => {
   view().innerHTML = `
-    <h2>🚪 Staff Door</h2>
+    <h1>🚪 Staff Door</h1>
     <form id="badge-form" class="panel narrow">
       <p>Staff only. Scan or type your badge ID.</p>
       <label>Badge ID <input name="badge" placeholder="SNK-0000" autocomplete="off"></label>
@@ -375,32 +379,33 @@ Pages.staff = () => {
 
 Pages.about = () => {
   view().innerHTML = `
-    <h2>About SnackShack</h2>
+    <h1>About SnackShack</h1>
     <p>SnackShack has been selling out-of-this-world snacks since 2019. Our snacks are 100% delicious
        and our website is 100% secure*.</p>
     <p class="small muted">* not a real guarantee</p>
-    <h3>Meet the team</h3>
+    <h2>Meet the team</h2>
     <div class="grid team">
-      <div class="card"><div class="emoji">👩‍💼</div><h3>Morgan Chen</h3><p>Store Manager<br><code>morgan.chen@snackshack.example</code><br>Username: <code>m.chen</code></p></div>
-      <div class="card"><div class="emoji">🧑‍💻</div><h3>Site Admin</h3><p>Keeps the website running<br><code>admin@snackshack.example</code></p></div>
-      <div class="card"><div class="emoji">🧑‍🎓</div><h3>Summer Intern</h3><p>Our newest team member!<br>Username: <code>intern</code></p></div>
+      <div class="card"><div class="emoji">👩‍💼</div><h2>Morgan Chen</h2><p>Store Manager<br><code>morgan.chen@snackshack.example</code><br>Username: <code>m.chen</code></p></div>
+      <div class="card"><div class="emoji">🧑‍💻</div><h2>Site Admin</h2><p>Keeps the website running<br><code>admin@snackshack.example</code></p></div>
+      <div class="card"><div class="emoji">🧑‍🎓</div><h2>Summer Intern</h2><p>Our newest team member!<br>Username: <code>intern</code></p></div>
     </div>`;
 };
 
 Pages.contact = () => {
   view().innerHTML = `
-    <h2>📬 Contact Us</h2>
+    <h1>📬 Contact Us</h1>
     <form id="contact-form" class="panel narrow">
       <label>Your name <input name="name" required></label>
       <label>Message <textarea name="message" rows="5" required></textarea></label>
       <button class="btn">Send</button>
       <div id="contact-msg"></div>
     </form>`;
-  $('#contact-form').onsubmit = (e) => {
+  $('#contact-form').onsubmit = async (e) => {
     e.preventDefault();
     const name = e.target.name.value;
     const message = e.target.message.value;
     // Every piece of feedback is written to the security log so admins see it.
+    await DB.init(); // the form shows before the database finishes loading
     DB.log('INFO', `Feedback from ${name}: ${message}`);
     if (/\n\s*\[\d{4}-\d{2}-\d{2}[^\]]*\]\s*\w+/.test(message)) Score.solve('a09-forge');
     e.target.reset();
@@ -421,6 +426,9 @@ function updateNav() {
   $('#hq-player').textContent = Score.playerName() || 'set your name';
 }
 
+// Pages that read or write the database have to wait until SQLite has loaded
+const NEEDS_DB = new Set(['product', 'search', 'cart', 'orders', 'order', 'admin', 'vip']);
+
 function route() {
   const hash = location.hash.slice(1) || '/';
   const [path, qs] = hash.split('?');
@@ -428,6 +436,11 @@ function route() {
   const params = new URLSearchParams(qs || '');
   const page = parts[0] || '';
   window.scrollTo(0, 0);
+  if (NEEDS_DB.has(page) && !DB.isReady()) {
+    view().innerHTML = '<div id="loading">Loading SnackShack… 🍿</div>';
+    startDatabase();
+    return; // route() runs again once the database is ready
+  }
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + page));
   switch (page) {
     case '': Pages.home(); break;
@@ -445,7 +458,7 @@ function route() {
     case 'contact': Pages.contact(); break;
     case 'hq': HQ.scoreboard(); break;
     case 'help': HQ.help(parts[1]); break;
-    default: view().innerHTML = '<h2>404 - Page not found</h2>';
+    default: view().innerHTML = '<h1>404 - Page not found</h1>';
   }
   updateNav();
 }
@@ -479,10 +492,20 @@ document.addEventListener('click', (e) => {
 document.addEventListener('score-changed', updateNav);
 window.addEventListener('hashchange', route);
 
-DB.init().then(() => {
-  $('#loading').remove();
-  route();
-}).catch(err => {
-  $('#loading').innerHTML = `<div class="error">Could not start the database: ${esc(err.message)}.<br>
-    If you opened this file directly from your computer, run it through a web server or GitHub Pages instead.</div>`;
-});
+// SQLite is only started when a page needs it (or when the student first
+// clicks / types), so the first page appears as fast as possible.
+let databaseStarted = false;
+function startDatabase() {
+  if (databaseStarted) return;
+  databaseStarted = true;
+  DB.init().then(() => {
+    // Only redraw if the page is still showing the "Loading…" placeholder
+    if (document.querySelector('#loading')) route();
+  }).catch(err => {
+    view().innerHTML = `<div class="error">Could not start the database: ${esc(err.message)}.<br>
+      If you opened this file directly from your computer, run it through a web server or GitHub Pages instead.</div>`;
+  });
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, startDatabase, { once: true, passive: true }));
+
+route();

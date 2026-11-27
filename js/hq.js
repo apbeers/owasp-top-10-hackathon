@@ -150,7 +150,7 @@ const HELP = {
 };
 
 const TOOLKIT = `
-  <h3>🧰 Hacker Toolkit (start here!)</h3>
+  <h2>🧰 Hacker Toolkit (start here!)</h2>
   <ul class="toolkit">
     <li><b>Developer Tools</b>: Press <kbd>F12</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>
       (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> on Mac). This is your #1 tool.</li>
@@ -169,7 +169,7 @@ const HQ = {
     const byCat = Object.keys(CATEGORIES).map(cat => ({ cat, list: CHALLENGES.filter(c => c.cat === cat) }));
     view().innerHTML = `
       <div class="hq">
-        <h2>🛡️ Hackathon HQ: Challenges</h2>
+        <h1>🛡️ Hackathon HQ: Challenges</h1>
         <div class="panel hq-player">
           <label>Hacker name <input id="player-name" value="${esc(Score.playerName())}" maxlength="40" placeholder="e.g. ByteBandit"></label>
           <div class="big-score">${Score.total()} <span>/ ${Score.max()} pts</span></div>
@@ -180,7 +180,7 @@ const HQ = {
           matches one category from the <b>OWASP Top 10 (2025)</b>, the industry's list of the most critical web app
           security risks. Solving a challenge awards points automatically. Stuck? Click <b>Help</b>.</p>
         ${byCat.map(({ cat, list }) => `
-          <h3 class="cat">${cat}: ${CATEGORIES[cat]}</h3>
+          <h2 class="cat">${cat}: ${CATEGORIES[cat]}</h2>
           ${list.map(c => {
             const done = st.solved.includes(c.id);
             return `<div class="challenge ${done ? 'done' : ''}">
@@ -189,7 +189,7 @@ const HQ = {
               <a class="btn small secondary" href="#/help/${c.id}">Help</a>
             </div>`;
           }).join('')}`).join('')}
-        <h3>Reset</h3>
+        <h2>Reset</h2>
         <button class="btn secondary" id="reset-db">Reset SnackShack database</button>
         <button class="btn danger" id="reset-score">Reset my score</button>
         <p class="muted small">Resetting the database removes your reviews/orders/log entries but keeps your score.</p>
@@ -212,13 +212,13 @@ const HQ = {
       view().innerHTML = `
         <div class="hq">
           <a href="#/help">← all help topics</a>
-          <h2>${c.cat}: ${CATEGORIES[c.cat]}</h2>
-          <h3>Challenge: ${c.name} ${Score.isSolved(id) ? '✅' : ''}</h3>
+          <h1>${c.cat}: ${CATEGORIES[c.cat]}</h1>
+          <h2>Challenge: ${c.name} ${Score.isSolved(id) ? '✅' : ''}</h2>
           <p class="goal">🎯 <b>Goal:</b> ${c.goal}</p>
-          <div class="panel"><h4>📖 The idea</h4><p>${h.concept}</p></div>
-          <div class="panel"><h4>🔍 Things to look up</h4>
+          <div class="panel"><h3>📖 The idea</h3><p>${h.concept}</p></div>
+          <div class="panel"><h3>🔍 Things to look up</h3>
             <ul>${h.lookup.map(t => `<li>${t}</li>`).join('')}</ul></div>
-          <div class="panel"><h4>💡 Nudges</h4>
+          <div class="panel"><h3>💡 Nudges</h3>
             <p class="muted small">Reveal these one at a time. Try on your own first!</p>
             ${h.nudges.map((n, i) => `
               <details class="nudge"><summary>Nudge ${i + 1}</summary><p>${n}</p></details>`).join('')}
@@ -229,13 +229,13 @@ const HQ = {
     }
     view().innerHTML = `
       <div class="hq">
-        <h2>❓ Help</h2>
+        <h1>❓ Help</h1>
         ${TOOLKIT}
-        <h3>📚 Help by challenge</h3>
+        <h2>📚 Help by challenge</h2>
         <ul class="help-list">
           ${CHALLENGES.map(c => `<li><a href="#/help/${c.id}">${c.cat}: ${c.name}</a> ${Score.isSolved(c.id) ? '✅' : ''}</li>`).join('')}
         </ul>
-        <h3>🌐 Learn more</h3>
+        <h2>🌐 Learn more</h2>
         <ul>
           <li>Search for <b>"OWASP Top 10"</b> to read the official list and descriptions.</li>
           <li>Search for <b>"OWASP Cheat Sheet Series"</b> to learn how developers fix these problems.</li>

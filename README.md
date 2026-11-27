@@ -12,7 +12,7 @@ and fonts match the school's website.
   in their own browser, so nothing they do affects anyone else.
 - The database is real **SQLite compiled to WebAssembly** ([sql.js](https://github.com/sql-js/sql.js), vendored in `lib/`),
   so SQL injection behaves like it would on a real site.
-- **No frontend frameworks or libraries.** Plain HTML, CSS and JavaScript. (The only external request is for the Poppins and Saira Extra Condensed fonts from Google Fonts; if those are blocked, the site falls back to system fonts.) (`js/vendor/tinycarousel` is a *fake*
+- **No frontend frameworks or libraries.** Plain HTML, CSS and JavaScript. The Poppins and Saira Extra Condensed fonts are self-hosted in `fonts/` (SIL Open Font License), so the site makes no outside requests. (`js/vendor/tinycarousel` is a *fake*
   "third-party library" that is part of the supply-chain challenge.)
 - Scores are tracked automatically in a **browser cookie** (`hq_progress`), with a checksum so hand-edited scores show up as "tampered".
 - Built-in **Help** section for every challenge: explains the concept, lists terms to search for,
@@ -45,12 +45,33 @@ The `.nojekyll` file makes GitHub serve every file exactly as-is.
 
 ## Running locally
 
-WebAssembly can't load from `file://` URLs, so use any static web server:
+WebAssembly can't load from `file://` URLs, so serve the folder with a web server:
 
 ```bash
+npm start                    # serves the site at http://127.0.0.1:8000
+# or, without Node:
 python3 -m http.server 8000
-# then open http://localhost:8000
 ```
+
+## Testing
+
+```bash
+npm install
+npx playwright install chromium   # first time only
+npm test                          # plays through every challenge
+npm run lighthouse                # Lighthouse audit, fails below 100
+```
+
+**`npm test`** (`tests/challenges.test.mjs`) drives a real browser through every challenge the way a student
+would: typing SQL injection into the login and search forms, posting an XSS review, editing the cookie and the cart, and so on.
+It checks that each exploit still works and awards its points, and that normal use *doesn't*. For example, a correct
+badge doesn't score "Fail Open", and a normal checkout doesn't score "Free Lunch". It also plays through to a perfect
+2150 and checks score tampering detection and reset. If you change the site and accidentally "fix" one of the
+intended vulnerabilities, this suite will fail. It runs automatically on GitHub Actions on every push to `main`.
+
+**`npm run lighthouse`** (`tests/lighthouse.mjs`) runs Lighthouse's Performance, Accessibility and Best Practices
+audits on the main pages, on both mobile and desktop settings. Every page currently scores 100. Set
+`MIN_SCORE=95` to loosen the threshold; full HTML reports are saved to `.lighthouse/`.
 
 ## Running the event (1 to 2 hours)
 
@@ -81,4 +102,8 @@ js/db.js                   SQLite WASM setup + seed data
 js/app.js                  SnackShack pages (the vulnerable code)
 js/vendor/tinycarousel/    fake outdated third-party library (A03)
 lib/                       sql.js (SQLite WebAssembly), MIT license
+fonts/                     self-hosted Poppins + Saira Extra Condensed (OFL)
+tests/challenges.test.mjs  end-to-end exploit tests (npm test)
+tests/lighthouse.mjs       Lighthouse audit (npm run lighthouse)
+tests/server.mjs           local server that behaves like GitHub Pages
 ```
