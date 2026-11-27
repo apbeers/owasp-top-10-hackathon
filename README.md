@@ -3,11 +3,16 @@
 A deliberately insecure fake online store, **SnackShack**, for high-school students to practice
 finding and exploiting the **OWASP Top 10 (2025)** web security risks.
 
+**▶️ Play it here: [apbeers.github.io/owasp-top-10-hackathon](https://apbeers.github.io/owasp-top-10-hackathon/)**
+
+Built for a cyber security hackathon at [The Hockaday School](https://www.hockaday.org). The site's colors
+and fonts match the school's website.
+
 - Runs **entirely in the browser**: static files, no server, no backend. Each student's copy is isolated
   in their own browser, so nothing they do affects anyone else.
 - The database is real **SQLite compiled to WebAssembly** ([sql.js](https://github.com/sql-js/sql.js), vendored in `lib/`),
   so SQL injection behaves like it would on a real site.
-- **No frontend frameworks or libraries.** Plain HTML, CSS and JavaScript. (`js/vendor/tinycarousel` is a *fake*
+- **No frontend frameworks or libraries.** Plain HTML, CSS and JavaScript. (The only external request is for the Poppins and Saira Extra Condensed fonts from Google Fonts; if those are blocked, the site falls back to system fonts.) (`js/vendor/tinycarousel` is a *fake*
   "third-party library" that is part of the supply-chain challenge.)
 - Scores are tracked automatically in a **browser cookie** (`hq_progress`), with a checksum so hand-edited scores show up as "tampered".
 - Built-in **Help** section for every challenge: explains the concept, lists terms to search for,
