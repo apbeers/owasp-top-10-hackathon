@@ -357,6 +357,33 @@ test('Scoring: reset button clears progress', async t => {
   assert.deepEqual(await solved(page), []);
 });
 
+// ---------------------------------------------------------------- Prevention tips
+test('Prevention tips: locked until solved, then linked from the pop-up and shown', async t => {
+  const page = await freshPage(t);
+  await open(page, '#/help/a02-robots');
+  assert.equal(await page.locator('#prevent.locked').count(), 1, 'tips should be locked before solving');
+  assert.equal(await page.locator('#prevent .code-compare').count(), 0);
+
+  await page.goto(BASE + 'staff-notes.html'); // solves a02-robots
+  const link = page.locator('.hq-toast a', { hasText: 'prevent' });
+  assert.equal(await link.getAttribute('href'), 'index.html#/help/a02-robots');
+  await link.click();
+  await page.waitForSelector('#prevent:not(.locked) .code-compare');
+  assert.match(await page.textContent('#prevent'), /How to prevent it/);
+
+  await open(page, '#/hq');
+  assert.equal(await page.locator('a[href="#/help/a02-robots"]', { hasText: 'How to fix' }).count(), 1);
+});
+
+test('Prevention tips: every challenge has help and prevention content', async t => {
+  const page = await freshPage(t);
+  await open(page, '#/');
+  const missing = await page.evaluate(() => CHALLENGES
+    .filter(c => !HELP[c.id] || !PREVENT[c.id] || !PREVENT[c.id].fixes.length || !PREVENT[c.id].before || !PREVENT[c.id].after)
+    .map(c => c.id));
+  assert.deepEqual(missing, []);
+});
+
 // ---------------------------------------------------------------- Smoke
 test('Every page loads without JavaScript errors', async t => {
   const page = await freshPage(t);

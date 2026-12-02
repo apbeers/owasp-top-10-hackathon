@@ -17,6 +17,8 @@ and fonts match the school's website.
 - Scores are tracked automatically in a **browser cookie** (`hq_progress`), with a checksum so hand-edited scores show up as "tampered".
 - Built-in **Help** section for every challenge: explains the concept, lists terms to search for,
   and gives step-by-step nudges *without* giving away the answer.
+- **"How to prevent it" after each solve.** Solving a challenge unlocks a panel on its Help page (linked from the
+  "Challenge solved" pop-up) explaining how real developers stop that attack, with a vulnerable vs. safer code example.
 
 ## Challenges
 

@@ -91,7 +91,10 @@ const Score = (() => {
     if (state.solved.includes(id)) return;
     state.solved.push(id);
     save(state.solved);
-    toast(`🏆 Challenge solved: <b>${ch.name}</b> (+${ch.points} pts)`);
+    // On staff-notes.html the help pages live in index.html
+    const helpUrl = (document.getElementById('view') ? '' : 'index.html') + '#/help/' + id;
+    toast(`🏆 Challenge solved: <b>${ch.name}</b> (+${ch.points} pts)<br>
+      <a href="${helpUrl}">🛡️ Learn how to prevent it →</a>`, 10000);
     document.dispatchEvent(new CustomEvent('score-changed'));
   }
 
@@ -106,7 +109,7 @@ const Score = (() => {
   function playerName() { return getCookie(NAME_COOKIE) || ''; }
   function setPlayerName(n) { setCookie(NAME_COOKIE, n.slice(0, 40)); }
 
-  function toast(html) {
+  function toast(html, ms = 5000) {
     let box = document.getElementById('hq-toasts');
     if (!box) {
       box = document.createElement('div');
@@ -120,7 +123,7 @@ const Score = (() => {
     t.innerHTML = html;
     box.appendChild(t);
     setTimeout(() => t.classList.add('show'), 10);
-    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 5000);
+    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, ms);
   }
 
   return { load, solve, isSolved, total, max, reset, playerName, setPlayerName, toast };
