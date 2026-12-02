@@ -36,12 +36,15 @@ and fonts match the school's website.
 
 ## Hosting on GitHub Pages
 
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, then save.
-4. After a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
+The site is deployed by a GitHub Actions pipeline (`.github/workflows/pipeline.yml`) with two stages:
 
-The `.nojekyll` file makes GitHub serve every file exactly as-is.
+1. **Exploit and scoring tests**: plays through every challenge in a real browser (see [Testing](#testing)).
+2. **Deploy to GitHub Pages**: runs only if every test passed, so a change that accidentally breaks or
+   "fixes" a challenge never goes live.
+
+One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. After that, every push to `main`
+is tested and then deployed to `https://<your-username>.github.io/<repo-name>/`. Each run's page shows a
+checklist of every challenge test. Pull requests run the tests but don't deploy.
 
 ## Running locally
 
@@ -67,7 +70,7 @@ would: typing SQL injection into the login and search forms, posting an XSS revi
 It checks that each exploit still works and awards its points, and that normal use *doesn't*. For example, a correct
 badge doesn't score "Fail Open", and a normal checkout doesn't score "Free Lunch". It also plays through to a perfect
 2150 and checks score tampering detection and reset. If you change the site and accidentally "fix" one of the
-intended vulnerabilities, this suite will fail. It runs automatically on GitHub Actions on every push to `main`.
+intended vulnerabilities, this suite will fail. It runs as the first stage of the GitHub Actions pipeline, and the site only deploys if it passes.
 
 **`npm run lighthouse`** (`tests/lighthouse.mjs`) runs Lighthouse's Performance, Accessibility and Best Practices
 audits on the main pages, on both mobile and desktop settings. Every page currently scores 100. Set
